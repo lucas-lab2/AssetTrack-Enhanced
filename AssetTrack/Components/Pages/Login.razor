@@ -1,5 +1,0 @@
-@page "/login"
-@inject SignInManager<IdentityUser> SignIn
-@inject NavigationManager Nav
-<PageTitle>Sign in | AssetTrack</PageTitle><h1>Sign in</h1><EditForm Model="Input" FormName="login" OnValidSubmit="Submit"><DataAnnotationsValidator/><ValidationSummary/><label>Email <InputText @bind-Value="Input.Email" autocomplete="username"/></label><label>Password <InputText type="password" @bind-Value="Input.Password" autocomplete="current-password"/></label><button>Sign in</button></EditForm><p role="alert">@message</p>
-@code { [SupplyParameterFromForm] public LoginInput Input {get;set;}=new(); string message=""; async Task Submit(){var result=await SignIn.PasswordSignInAsync(Input.Email,Input.Password,false,true);if(result.Succeeded)Nav.NavigateTo("/");else message="Sign-in failed. Check credentials or try again later.";} public class LoginInput{[Required,EmailAddress]public string Email{get;set;}="";[Required]public string Password{get;set;}="";} }

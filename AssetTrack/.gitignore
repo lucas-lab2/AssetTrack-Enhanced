@@ -1,9 +1,0 @@
-bin/
-obj/
-**/bin/
-**/obj/
-.env
-*.db*
-.DS_Store
-outbox/
-*.eml

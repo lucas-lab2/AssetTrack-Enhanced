@@ -1,5 +1,0 @@
-@page "/device/{Id:int}"
-@attribute [Authorize]
-@inject IDbContextFactory<AppDb> Factory
-<h1>Device details</h1>@if(d==null){<p>Device not found.</p>}else{<dl><dt>Name</dt><dd>@d.Name</dd><dt>Asset tag</dt><dd>@d.AssetTag</dd><dt>Category</dt><dd>@d.Category</dd><dt>Brand / model</dt><dd>@d.Brand @d.Model</dd><dt>Serial number</dt><dd>@d.SerialNumber</dd><dt>Purchase date</dt><dd>@d.PurchaseDate.ToShortDateString()</dd><dt>Warranty</dt><dd>@d.WarrantyExpiration?.ToShortDateString()</dd><dt>Status</dt><dd>@d.Status</dd><dt>Notes</dt><dd>@d.Notes</dd></dl><QrLabel AssetTag="@d.AssetTag"/><p><a href="@($"/device/{Id}/label")">Print inventory label</a></p><a href="@($"/assignments?device={Id}")">Assignment history</a>}<p><a href="/devices">Back to devices</a></p>
-@code{[Parameter]public int Id{get;set;}Device? d;protected override async Task OnParametersSetAsync(){await using var db=await Factory.CreateDbContextAsync();d=await db.Devices.FindAsync(Id);}}
