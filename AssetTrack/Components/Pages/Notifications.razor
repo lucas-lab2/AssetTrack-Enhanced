@@ -1,0 +1,34 @@
+@page "/notifications"
+@attribute [Authorize(Roles="Admin")]
+@rendermode InteractiveServer
+@inject WarrantyOutbox Outbox
+@inject AuthenticationStateProvider Auth
+@inject ILogger<Notifications> Logger
+<h1>Warranty notifications</h1>
+<p>Checks warranties expiring within @Outbox.Days days. Messages are saved locally, not sent.</p>
+<button disabled="@busy" @onclick="Run">Run check now</button>
+<p role="status">@message</p>
+<h2>Outbox (@files.Count)</h2>
+@if (files.Count == 0) { <p>No notifications yet.</p> }
+@foreach (var file in files) { <p><button @onclick="() => Preview(file)">Preview notification @(files.ToList().IndexOf(file)+1)</button></p> }
+@if (preview != "") { <h2>Email preview</h2><pre style="white-space:pre-wrap">@preview</pre> }
+@code {
+    private bool busy;
+    private string message = "", preview = "";
+    private IReadOnlyList<string> files = [];
+    protected override void OnInitialized() => files = Outbox.List();
+    private async Task Run()
+    {
+        if (!(await Auth.GetAuthenticationStateAsync()).User.IsInRole("Admin")) return;
+        busy = true;
+        try { var count = await Outbox.CheckAsync(); files = Outbox.List(); message = $"Check complete. {count} new notification(s)."; }
+        catch (Exception ex) { Logger.LogError(ex, "Manual warranty check failed."); message = "Unable to check warranties. Try again later."; }
+        finally { busy = false; }
+    }
+    private async Task Preview(string file)
+    {
+        if (!(await Auth.GetAuthenticationStateAsync()).User.IsInRole("Admin")) return;
+        try { preview = await Outbox.PreviewAsync(file); }
+        catch (Exception ex) { Logger.LogError(ex, "Preview failed."); message = "Unable to open notification."; }
+    }
+}

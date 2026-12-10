@@ -1,0 +1,12 @@
+bin/
+obj/
+**/bin/
+**/obj/
+data/
+.env
+*.db*
+.DS_Store
+.git/
+
+outbox/
+*.eml
