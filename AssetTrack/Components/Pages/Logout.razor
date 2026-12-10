@@ -1,0 +1,5 @@
+@page "/logout"
+@inject SignInManager<IdentityUser> SignIn
+@inject NavigationManager Nav
+<h1>Sign out</h1><form method="post" @formname="logout" @onsubmit="Submit"><AntiforgeryToken/><button>Confirm sign out</button></form>
+@code{async Task Submit(){await SignIn.SignOutAsync();Nav.NavigateTo("/login");}}
